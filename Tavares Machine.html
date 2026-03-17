@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de Bases</title>
+</head>
+<body>
+    
+   <style>
+    body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+
+    background-image: url("https://media0.giphy.com/media/v1.Y2lkPTZjMDliOTUyeG41MGZmMzh4eHE4ZnU3djI0ODQ1c2tqd3M2aWVheHFmbmxiZmlqdCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/9WC8WTZsFxkRi/giphy.gif"); /* pode trocar */
+    background-size: cover;
+    background-position: center;
+
+    font-family: monospace;
+    color: #00ff00;
+}
+
+
+.card {
+    background-color: rgba(0, 0, 0, 0.85);
+    border: 1px solid #00ff00;
+    padding: 30px;
+    border-radius: 10px;
+
+    box-shadow: 0 0 20px #00ff00;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+
+input {
+    width: 100%;
+    padding: 10px;
+
+    background-color: black;
+    color: #00ff00;
+    border: 1px solid #00ff00;
+
+    box-shadow: 0 0 5px #00ff00;
+}
+
+
+button {
+    width: 100%;
+    padding: 10px;
+
+    background-color: black;
+    color: #00ff00;
+    border: 1px solid #00ff00;
+
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #00ff00;
+    color: black;
+}
+.caixa-contraste {
+    background-color: rgba(0, 0, 0, 0.8);
+    border: 1px solid #00ff00;
+    box-shadow: 0 0 10px #00ff00;
+    padding: 20px;
+}
+.card {
+    background-color: rgba(0, 0, 0, 0.85);
+    border: 1px solid #00ff00;
+    padding: 30px;
+    border-radius: 10px;
+
+    box-shadow: 0 0 20px #00ff00;
+
+    display: flex;
+    flex-direction: column; /* 👈 ISSO MUDA TUDO */
+    gap: 15px;
+
+    width: 300px;
+    
+}
+select {
+    background-color: black;
+    color: #00ff00;
+    border: 1px solid #00ff00;
+    padding: 10px;
+    box-shadow: 0 0 5px #00ff00;
+}
+   </style>
+   <div class="card">
+    <input type="text" id="iptBinario" placeholder="Binário">
+    <input type="text" id="iptOctal" placeholder="Octal">
+    <input type="text" id="iptDecimal" placeholder="Decimal">
+    <input type="text" id="iptHexa" placeholder="Hexadecimal">
+    <button onclick="Converter()">Converter</button>
+    <button onclick="Limpar()">Limpar</button>
+    <input type="text" id="iptValor1" placeholder="Valor 1">
+
+<select id="operacao">
+    <option value="+">+</option>
+    <option value="-">-</option>
+</select>
+
+<input type="text" id="iptValor2" placeholder="Valor 2">
+
+<button onclick="Calcular()">Calcular</button>
+</div>
+    <script>
+        const digitosPossiveis = "0123456789ABCDEF";
+
+        function baseParaDecimal(numeroDigitado, base) {
+            let numeroTexto = String(numeroDigitado).toUpperCase();
+            let decimal = 0;
+            let potencia = 0;
+
+            for (let i = numeroTexto.length - 1; i >= 0; i--) {
+                let caractere = numeroTexto[i];
+                let valor = digitosPossiveis.indexOf(caractere);
+
+                if (valor == -1 || valor >= base) {
+                    return NaN;
+                }
+
+                decimal = decimal + valor * (base ** potencia);
+                potencia++;
+            }
+
+            return decimal;
+        }
+
+        function decimalParaBase(numero, base) {
+            let decimal = Number(numero);
+            let resultado = "";
+
+            if (decimal == 0) {
+                return "0";
+            }
+
+            while (decimal > 0) {
+                let resto = decimal % base;
+                resultado = digitosPossiveis[resto] + resultado;
+                decimal = (decimal - resto) / base;
+            }
+
+            return resultado;
+        }
+
+        function Converter() {
+            let decimalFinal;
+
+            if (iptBinario.value != "") {
+                decimalFinal = baseParaDecimal(iptBinario.value, 2);
+
+            } else if (iptOctal.value != "") {
+                decimalFinal = baseParaDecimal(iptOctal.value, 8);
+
+            } else if (iptDecimal.value != "") {
+                decimalFinal = Number(iptDecimal.value);
+
+            } else if (iptHexa.value != "") {
+                decimalFinal = baseParaDecimal(iptHexa.value, 16);
+
+            } else {
+                alert("Digite um valor em algum campo");
+                return;
+            }
+
+            if (isNaN(decimalFinal)) {
+                alert("Valor inválido para a base digitada");
+                return;
+            }
+
+            iptBinario.value = decimalParaBase(decimalFinal, 2);
+            iptOctal.value = decimalParaBase(decimalFinal, 8);
+            iptDecimal.value = decimalFinal;
+            iptHexa.value = decimalParaBase(decimalFinal, 16);
+        }
+
+        function Limpar() {
+            iptBinario.value = "";
+            iptOctal.value = "";
+            iptDecimal.value = "";
+            iptHexa.value = "";
+        }
+
+function Calcular() {
+    let valor1 = Number(iptValor1.value);
+    let valor2 = Number(iptValor2.value);
+    let op = operacao.value;
+
+    if (iptValor1.value == "" || iptValor2.value == "") {
+        alert("Preencha os dois valores");
+        return;
+    }
+
+    let resultado;
+
+    if (op == "+") {
+        resultado = valor1 + valor2;
+    } else {
+        resultado = valor1 - valor2;
+    }
+
+   
+    iptBinario.value = resultado.toString(2);
+    iptOctal.value = resultado.toString(8);
+    iptDecimal.value = resultado;
+    iptHexa.value = resultado.toString(16).toUpperCase();
+}
+    </script>
+</body>
+</html>
